@@ -60,8 +60,14 @@ public class EventOrderVO implements Serializable {
 	@Column(name = "reason")
 	private String reason;
 
+	@Column(name = "payment_type")
+	private String paymentType;
+
+	@Column(name ="fonpay_order_no")
+	private String fonpayOrderNo;
+
 	@OneToMany(mappedBy = "eventOrder", cascade = CascadeType.ALL)
-	@OrderBy("event_order_item_id asc")
+	@OrderBy("eventOrderItemId asc")
 	private List<EventOrderItemVO> eventOrderItems;
 
 	public EventOrderVO() {
@@ -171,6 +177,22 @@ public class EventOrderVO implements Serializable {
 
 	public void setEventOrderItems(List<EventOrderItemVO> eventOrderItems) {
 		this.eventOrderItems = eventOrderItems;
+	}
+
+	public String getFonpayOrderNo() {
+		return fonpayOrderNo;
+	}
+
+	public void setFonpayOrderNo(String fonpayOrderNo) {
+		this.fonpayOrderNo = fonpayOrderNo;
+	}
+
+	public String getPaymentType() {
+		return paymentType;
+	}
+
+	public void setPaymentType(String paymentType) {
+		this.paymentType = paymentType;
 	}
 
 	@Override

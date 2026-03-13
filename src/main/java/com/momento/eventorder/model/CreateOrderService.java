@@ -94,7 +94,8 @@ public class CreateOrderService {
 
 				orderItem.setTicket(ticket);
 				orderItem.setPrice(ticket.getPrice());
-				orderItem.setQrcode(UUID.randomUUID().toString());
+				// 先生成一個暫時的識別碼以滿足資料庫 NOT NULL 限制，支付成功後會由 FonPayController 重新更新
+				orderItem.setQrcode("PENDING_" + UUID.randomUUID().toString().substring(0, 8));
 
 				orderItemList.add(orderItem);
 
@@ -122,16 +123,20 @@ public class CreateOrderService {
 		eventOrder.setOrganizer(organizer);
 		eventOrder.setEvent(event);
 		eventOrder.setTotal(totalAmount);
-		eventOrder.setPayStatus(1);
+		//eventOrder.setPayStatus(1); Momento專題用
+		eventOrder.setPayStatus(0); // 0 待付款
 		eventOrder.setCreatedAt(now);
 		eventOrder.setTokenUsed(tokenUsed);
 		eventOrder.setPayable(payable);
 		eventOrderRepo.save(eventOrder);
 
 		for (EventOrderItemVO orderItem : orderItemList) {
-			String qrcode = UUID.randomUUID().toString();
+//Momento專題用
+//			String qrcode = UUID.randomUUID().toString();
+//			orderItem.setEventOrder(eventOrder);
+//			orderItem.setQrcode(qrcode);
+
 			orderItem.setEventOrder(eventOrder);
-			orderItem.setQrcode(qrcode);
 			orderItem.setStatus(0);
 		}
 

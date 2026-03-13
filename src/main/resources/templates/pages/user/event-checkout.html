@@ -203,8 +203,8 @@
 						</div>
 						<div class="card-body">
 							<div class="row g-3">
-								<div class="col-md-6">
-									<label class="payment-option selected w-100"> <input
+								<div class="col-md-4">
+									<label class="payment-option selected w-100 h-100"> <input
 										type="radio" name="paymentMethod" value="credit" checked>
 										<div class="d-flex align-items-center">
 											<i class="fas fa-credit-card fa-2x text-primary me-3"></i>
@@ -215,14 +215,48 @@
 										</div>
 									</label>
 								</div>
-								<div class="col-md-6">
-									<label class="payment-option w-100"> <input
+								<div class="col-md-4">
+									<label class="payment-option w-100 h-100"> <input
 										type="radio" name="paymentMethod" value="linepay">
 										<div class="d-flex align-items-center">
 											<i class="fab fa-line fa-2x text-success me-3"></i>
 											<div>
 												<div class="fw-bold">LINE Pay</div>
 												<small class="text-muted">快速安全付款</small>
+											</div>
+										</div>
+									</label>
+								</div>
+								<div class="col-md-4">
+									<label class="payment-option w-100 h-100"> <input
+										type="radio" name="paymentMethod" value="fonpay-linepay">
+										<div class="d-flex align-items-center">
+											<div class="payment-icon-wrapper" style="width: 40px; margin-right: 0.75rem; text-align: center;">
+												<img src="/images/fonpay-logo.png" alt="FonPay" 
+													style="height: 24px; width: auto; object-fit: contain;"
+													onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+												<i class="fas fa-mobile-screen-button fa-2x text-info" style="display: none;"></i>
+											</div>
+											<div>
+												<div class="fw-bold">FonPay LINE Pay</div>
+												<small class="text-muted">透過 LINE Pay 付款</small>
+											</div>
+										</div>
+									</label>
+								</div>
+								<div class="col-md-4">
+									<label class="payment-option w-100 h-100"> <input
+										type="radio" name="paymentMethod" value="fonpay-newebpay">
+										<div class="d-flex align-items-center">
+											<div class="payment-icon-wrapper" style="width: 40px; margin-right: 0.75rem; text-align: center;">
+												<img src="/images/fonpay-logo.png" alt="FonPay" 
+													style="height: 24px; width: auto; object-fit: contain;"
+													onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+												<i class="fas fa-credit-card fa-2x text-warning" style="display: none;"></i>
+											</div>
+											<div>
+												<div class="fw-bold">FonPay 藍新</div>
+												<small class="text-muted">透過藍新金流付款</small>
 											</div>
 										</div>
 									</label>
@@ -319,7 +353,7 @@
 							data-prev="2">
 							<i class="fas fa-arrow-left me-2"></i>上一步
 						</button>
-						<button type="button" class="btn btn-primary btn-lg btn-next"
+						<button type="button" class="btn btn-primary btn-lg"
 							id="btnSubmitOrder">
 							<i class="fas fa-lock me-2"></i>確認付款 NT$
 							<span id="finalPrice"></span>
@@ -437,8 +471,8 @@
 							</div>
 						</div>
 						<div class="text-end">
-							<small class="text-success"> <i class="fas fa-coins me-1"></i>可獲得
-								54 Momento 代幣
+							<small class="text-success"> <i class="fas fa-coins me-1"></i>可獲得 
+								<span th:text="${session.checkoutData.payable / 300 * 5}">5</span> Momento 代幣
 							</small>
 						</div>
 					</div>
@@ -452,82 +486,107 @@
 		</div>
 	</div>
 
-	<script
-		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 	<script src="/js/common.js"></script>
 	<script src="/js/common/event-checkout.js"></script>
 	<script>
 		let orginalTotal = document.getElementById("orginalTotal");
 		let finalPrice = document.getElementById("finalPrice");
-		finalPrice.innerText = orginalTotal.innerText;
-		function calcTotal(ischecked){	
-			const isChecked = document.getElementById('useTokensCheckout').checked; 
+		if (orginalTotal && finalPrice) {
+			finalPrice.innerText = orginalTotal.innerText;
+		}
+
+		function calcTotal(ischecked) {
+			const isChecked = document.getElementById('useTokensCheckout').checked;
 			fetch(`/member/event/checkout/refresh-summary?useToken=${isChecked}`, {
-		        method: 'POST'
-		    })
-		    .then(response => response.json())
-		    .then(data => {
-		        // 拿到後端算好的值，直接更新畫面上的數字
-		        document.getElementById('tokenUsedDisp').innerText = data.tokenUsed;
-		        document.getElementById('payableDisp').innerText = data.payable;
-		        document.getElementById("finalPrice").innerText = data.payable;
-		    });
+				method: 'POST'
+			})
+			.then(response => response.json())
+			.then(data => {
+				document.getElementById('tokenUsedDisp').innerText = data.tokenUsed;
+				document.getElementById('payableDisp').innerText = data.payable;
+				document.getElementById("finalPrice").innerText = data.payable;
+			});
 		}
-		function sendOrder(orderData) {
-			const isChecked = document.getElementById('useTokensCheckout').checked; 
-			orderData.useToken = isChecked;
-		    fetch('/member/event/checkout/create', {
-		        method: 'POST',
-		        headers: { 'Content-Type': 'application/json' },
-		        body: JSON.stringify(orderData) // 把物件轉成 JSON 字串
-		    })
-		    .then(async res => {
-		        if (res.ok) {
-		        	const data = await res.json();
-		        	const step3 = document.querySelector('[data-step="3"]');
-		        	const step4 = document.querySelector('[data-step="4"]');
-		        	const content4 = document.getElementById("step4");
-		        	
-		            
-		        	step3.classList.remove("active");
-		        	step3.classList.add("completed");
-		        	step4.classList.add("active");
-		        	content4.classList.add("active");
-		        	
-		        	document.getElementById("eventOrderId").innerText = data.eventOrderId;
-		            document.getElementById("totalQuantity").innerText = data.totalQuantity;
-		            document.getElementById("tokenReward").innerText = data.tokenReward; 
-		            document.getElementById("payable").innerText = data.payable;
-		        } else {
-		            const errorMsg = await res.text();
-		            alert("訂單成立失敗！");
-		        }
-		    })
-		    .catch(err => console.error("網路錯誤:", err));
+
+		function sendOrder(orderData, paymentMethod) {
+			const isChecked = document.getElementById('useTokensCheckout').checked;
+			orderData.isUseToken = isChecked;
+
+			fetch('/member/event/checkout/create', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(orderData)
+			})
+			.then(async res => {
+				if (res.ok) {
+					const data = await res.json();
+					if (paymentMethod === 'fonpay-linepay') {
+						window.location.href = `/fonpay/pay?orderId=${data.eventOrderId}`;
+						return;
+					}
+					if (paymentMethod === 'fonpay-newebpay') {
+						window.location.href = `/fonpay/pay-newebpay?orderId=${data.eventOrderId}`;
+						return;
+					}
+
+					const step3 = document.querySelector('[data-step="3"]');
+					const step4 = document.querySelector('[data-step="4"]');
+					const content3 = document.getElementById("step3");
+					const content4 = document.getElementById("step4");
+
+					step3.classList.remove("active");
+					step3.classList.add("completed");
+					step4.classList.add("active");
+					content3.classList.remove("active");
+					content4.classList.add("active");
+
+					document.getElementById("eventOrderId").innerText = data.eventOrderId;
+					document.getElementById("totalQuantity").innerText = data.totalQuantity;
+					document.getElementById("tokenReward").innerText = data.tokenReward;
+					document.getElementById("payable").innerText = data.payable;
+				} else {
+					const errorMsg = await res.text();
+					console.error("訂單失敗詳情:", errorMsg);
+					alert("訂單成立失敗！原因：" + errorMsg);
+				}
+			})
+			.catch(err => {
+				console.error("網路錯誤:", err);
+				alert("網路連線異常，請檢查伺服器狀態");
+			});
 		}
-		
+
 		document.getElementById('btnSubmitOrder').addEventListener('click', function() {
-		    // 1. 拿到代幣勾選狀態 (從 checkbox 拿) & eventId
-		    const useToken = document.getElementById('useTokensCheckout').checked;	
+			const paymentOption = document.querySelector('input[name="paymentMethod"]:checked');
+			const payableAmount = parseInt(document.getElementById('payableDisp').innerText);
 
-		    // 2. 拿到票券清單 (需要遍歷畫面上的票券項目)
-		    const items = [];
-		    document.querySelectorAll('.order-item').forEach(row => {
-		        items.push({
-		            ticketId: row.dataset.ticketId, // 建議在 HTML 用 data-ticket-id 存放
-		            quantity: row.querySelector('.quantity').innerText
-		        });
-		    });
+			if (!paymentOption && payableAmount > 0) {
+				alert("請選擇付款方式");
+				return;
+			}
+			const paymentMethod = paymentOption ? paymentOption.value : "credit";
 
-		    // 3. 組合成 DTO 結構
-		    const orderData = {
-		        isUseToken: useToken,
-		        items: items,
-		    };
-		    // 發送請求
-		    sendOrder(orderData);
+			const items = [];
+			document.querySelectorAll('.order-item').forEach(row => {
+				// 關鍵修復：處理 "x 1" 變成純數字 1
+				let qtyText = row.querySelector('.quantity').innerText.replace('x', '').trim();
+				items.push({
+					ticketId: row.dataset.ticketId,
+					quantity: parseInt(qtyText)
+				});
+			});
+
+			const orderData = {
+				isUseToken: document.getElementById('useTokensCheckout').checked,
+				items: items
+			};
+
+			console.log("送出的訂單資料:", orderData);
+			sendOrder(orderData, paymentMethod);
 		});
+	</script>
 	</script>
 </body>
 

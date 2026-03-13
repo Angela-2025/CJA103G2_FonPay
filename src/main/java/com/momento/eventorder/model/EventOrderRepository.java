@@ -13,6 +13,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface EventOrderRepository extends JpaRepository<EventOrderVO, Integer> {
 
+	Optional<EventOrderVO> findByFonpayOrderNo(String fonpayOrderNo);
+
 	public EventOrderVO getByEventOrderId(Integer eventOrderId);
 
 	public List<EventOrderVO> findByOrganizer_OrganizerId(Integer organizerId);
